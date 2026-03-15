@@ -1,0 +1,115 @@
+\documentclass[10pt,oneside]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{fontspec}
+\usepackage[explicit]{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+% Font setup
+\setmainfont{Calibri}
+
+% Define colors
+\definecolor{darkblue}{RGB}{0, 51, 102}
+\definecolor{lightgray}{gray}{0.95}
+
+% Title formatting
+\titleformat{\section}
+  {\Large\bfseries\color{darkblue}}
+  {}
+  {0pt}
+  {#1\vspace{0.5em}\hrule}
+
+\titleformat{\subsection}
+  {\large\bfseries}
+  {}
+  {0pt}
+  {#1}
+
+% Set spacing
+\setlist[itemize]{nosep}
+\setlength{\parskip}{0pt}
+
+% Remove page numbers
+\pagestyle{empty}
+
+\begin{document}
+
+% Header with personal info
+\begin{center}
+  {\Large\bfseries {{ personalInfo.name }}}\\
+  \vspace{0.3em}
+  {{ personalInfo.email }} | {{ personalInfo.phone }} | {{ personalInfo.location }}
+  {% if personalInfo.linkedin %}
+    | \href{{{ personalInfo.linkedin }}}{LinkedIn}
+  {% endif %}
+  {% if personalInfo.website %}
+    | \href{{{ personalInfo.website }}}{Website}
+  {% endif %}
+\end{center}
+
+\vspace{0.5em}
+
+{% if education %}
+  \section{Education}
+  {% for edu in education %}
+    \subsection{{{ edu.degree }}}
+    \textit{{{ edu.institution }}} --- {{ edu.startDate }} to {{ edu.endDate }}\\
+    {{ edu.location }}
+    {% if edu.coursework %}
+      \\Relevant Coursework: {{ edu.coursework }}
+    {% endif %}
+  {% endfor %}
+  \vspace{0.5em}
+{% endif %}
+
+{% if skills %}
+  \section{Skills}
+  {% for category in skills %}
+    \textbf{{{ category.name }}:} {% for skill in category.skills %}{{ skill.name }}{% if not loop.last %}, {% endif %}{% endfor %}\\
+  {% endfor %}
+  \vspace{0.5em}
+{% endif %}
+
+{% if experiences %}
+  \section{Experience}
+  {% for exp in experiences %}
+    \subsection{{{ exp.role }} --- {{ exp.company }}}
+    {{ exp.employmentType }} | {{ exp.location }} | {{ exp.startDate }} to {{ exp.endDate }}
+    \begin{itemize}
+      {% for bullet in exp.bullets %}
+        \item {{ bullet.text }}
+      {% endfor %}
+    \end{itemize}
+  {% endfor %}
+  \vspace{0.5em}
+{% endif %}
+
+{% if projects %}
+  \section{Projects}
+  {% for proj in projects %}
+    \subsection{{{ proj.name }}}
+    {% if proj.subtitle %}\textit{{{ proj.subtitle }}}\\{% endif %}
+    {% if proj.githubUrl %}\href{{{ proj.githubUrl }}}{GitHub} {% endif %}
+    {% if proj.demoUrl %}\href{{{ proj.demoUrl }}}{Demo}{% endif %}
+    \begin{itemize}
+      {% for bullet in proj.bullets %}
+        \item {{ bullet.text }}
+      {% endfor %}
+    \end{itemize}
+  {% endfor %}
+  \vspace{0.5em}
+{% endif %}
+
+{% if customSections %}
+  {% for section in customSections %}
+    \section{{{ section.title }}}
+    \begin{itemize}
+      {% for bullet in section.bullets %}
+        \item {{ bullet.text }}
+      {% endfor %}
+    \end{itemize}
+  {% endfor %}
+{% endif %}
+
+\end{document}
