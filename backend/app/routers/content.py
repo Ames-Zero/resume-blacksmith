@@ -1,7 +1,9 @@
 """
 Content Library router
 """
+
 from fastapi import APIRouter, HTTPException, Depends
+
 # Motor async database type is dynamic, using object for dependency hints
 from app.db import get_db
 from app.services.content import ContentLibraryService
@@ -29,8 +31,7 @@ async def get_content_library(db: object = Depends(get_db)):
 
 @router.put("")
 async def update_content_library(
-    library: ContentLibraryModel,
-    db: object = Depends(get_db)
+    library: ContentLibraryModel, db: object = Depends(get_db)
 ):
     """
     Update the entire content library

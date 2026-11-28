@@ -1,6 +1,7 @@
 """
 MongoDB operations for content library
 """
+
 # Motor async database type is dynamic, using object for type hint
 from app.models import ContentLibraryModel
 from datetime import datetime
@@ -26,31 +27,22 @@ class ContentLibraryService:
     def update_library(self, library: ContentLibraryModel) -> dict:
         """Update entire content library"""
         doc = library.model_dump()
-        doc['updatedAt'] = datetime.utcnow().isoformat()
-        
-        result = self.collection.update_one(
-            {},
-            {"$set": doc},
-            upsert=True
-        )
-        
+        doc["updatedAt"] = datetime.utcnow().isoformat()
+
+        result = self.collection.update_one({}, {"$set": doc}, upsert=True)
+
         logger.info(f"Updated content library: {result.modified_count} docs")
         return self.get_library()
 
     def _default_library(self) -> dict:
         """Return default empty library structure"""
         return {
-            "personalInfo": {
-                "name": "",
-                "email": "",
-                "phone": "",
-                "location": ""
-            },
+            "personalInfo": {"name": "", "email": "", "phone": "", "location": ""},
             "education": [],
             "experiences": [],
             "projects": [],
             "skills": [],
-            "customSections": []
+            "customSections": [],
         }
 
     def _clean_response(self, doc: dict) -> dict:

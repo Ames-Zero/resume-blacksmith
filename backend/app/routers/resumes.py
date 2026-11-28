@@ -1,7 +1,9 @@
 """
 Resume Configuration router
 """
+
 from fastapi import APIRouter, HTTPException, Depends
+
 # Motor async database type is dynamic, using object for dependency hints
 from app.db import get_db
 from app.services.resume import ResumeConfigService
@@ -54,10 +56,7 @@ async def get_resume(resume_id: str, db: object = Depends(get_db)):
 
 
 @router.post("")
-async def create_resume(
-    req: CreateResumeRequest,
-    db: object = Depends(get_db)
-):
+async def create_resume(req: CreateResumeRequest, db: object = Depends(get_db)):
     """
     Create new resume configuration
     """
@@ -65,10 +64,12 @@ async def create_resume(
         # Get current library to pre-select all content
         lib_service = ContentLibraryService(db)
         library = lib_service.get_library()
-        
+
         service = ResumeConfigService(db)
         resume = service.create_resume(req.name, library)
-        return ApiResponse(success=True, data=resume, message="Resume created successfully")
+        return ApiResponse(
+            success=True, data=resume, message="Resume created successfully"
+        )
     except Exception as e:
         logger.error(f"Error creating resume: {e}")
         raise HTTPException(status_code=500, detail="Failed to create resume")
@@ -76,9 +77,7 @@ async def create_resume(
 
 @router.put("/{resume_id}")
 async def update_resume(
-    resume_id: str,
-    req: UpdateResumeRequest,
-    db: object = Depends(get_db)
+    resume_id: str, req: UpdateResumeRequest, db: object = Depends(get_db)
 ):
     """
     Update resume configuration
@@ -99,9 +98,7 @@ async def update_resume(
 
 @router.post("/{resume_id}/clone")
 async def clone_resume(
-    resume_id: str,
-    req: CloneResumeRequest,
-    db: object = Depends(get_db)
+    resume_id: str, req: CloneResumeRequest, db: object = Depends(get_db)
 ):
     """
     Clone existing resume to create new version
@@ -111,7 +108,9 @@ async def clone_resume(
         resume = service.clone_resume(resume_id, req.newName)
         if not resume:
             raise HTTPException(status_code=404, detail="Resume not found")
-        return ApiResponse(success=True, data=resume, message="Resume cloned successfully")
+        return ApiResponse(
+            success=True, data=resume, message="Resume cloned successfully"
+        )
     except HTTPException:
         raise
     except Exception as e:
@@ -149,19 +148,19 @@ async def generate_pdf(resume_id: str, db: object = Depends(get_db)):
         resume = resume_service.get_resume(resume_id)
         if not resume:
             raise HTTPException(status_code=404, detail="Resume not found")
-        
+
         lib_service = ContentLibraryService(db)
         library = lib_service.get_library()
-        
+
         # Generate PDF
         pdf_service = PdfService()
         pdf_bytes = pdf_service.generate_pdf(resume_id, resume, library)
-        
+
         return FileResponse(
             path=None,
             filename=f"{resume.get('name', 'resume')}.pdf",
             media_type="application/pdf",
-            content=pdf_bytes
+            content=pdf_bytes,
         )
     except HTTPException:
         raise

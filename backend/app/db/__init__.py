@@ -1,6 +1,7 @@
 """
 MongoDB database connection and helpers
 """
+
 from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
 import logging
@@ -16,9 +17,9 @@ def connect_to_mongo(mongo_url: str, db_name: str):
     """Create MongoDB connection"""
     global db, client
     try:
-        client = MongoClient(mongo_url, server_api=ServerApi('1'))
+        client = MongoClient(mongo_url, server_api=ServerApi("1"))
         # Test connection
-        client.admin.command('ping')
+        client.admin.command("ping")
         db = client[db_name]
         logger.info(f"Connected to MongoDB: {db_name}")
     except Exception as e:

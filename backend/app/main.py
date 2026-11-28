@@ -1,6 +1,7 @@
 """
 FastAPI application entry point
 """
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -24,9 +25,9 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     connect_to_mongo(settings.mongodb_uri, settings.mongodb_database)
     logger.info("Application startup complete")
-    
+
     yield
-    
+
     # Shutdown
     close_mongo_connection()
     logger.info("Application shutdown complete")
@@ -38,7 +39,7 @@ app = FastAPI(
     title=settings.api_title,
     description=settings.api_description,
     version=settings.api_version,
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 # Add CORS middleware
@@ -63,7 +64,7 @@ async def root():
     return {
         "status": "ok",
         "message": "Resume Blacksmith API is running",
-        "docs": "/docs"
+        "docs": "/docs",
     }
 
 
@@ -75,9 +76,5 @@ async def health():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(
-        "app.main:app",
-        host="0.0.0.0",
-        port=8000,
-        reload=True
-    )
+
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
