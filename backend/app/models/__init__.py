@@ -1,9 +1,9 @@
 """
 Pydantic models for request/response validation
 """
+
 from pydantic import BaseModel, Field
 from typing import Optional, List
-from datetime import datetime
 
 
 # Personal Info
@@ -121,7 +121,13 @@ class ResumeConfigModel(BaseModel):
     id: str
     name: str
     selectedContent: SelectedContentModel
-    sectionOrder: List[str] = ["education", "skills", "experiences", "projects", "custom_sections"]
+    sectionOrder: List[str] = [
+        "education",
+        "skills",
+        "experiences",
+        "projects",
+        "custom_sections",
+    ]
     createdAt: str
     updatedAt: str
 
@@ -129,7 +135,7 @@ class ResumeConfigModel(BaseModel):
 # API Responses
 class ApiResponse(BaseModel):
     success: bool
-    data: Optional[dict] = None
+    data: dict | list[dict] | None = None
     error: Optional[str] = None
     message: Optional[str] = None
 

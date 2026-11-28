@@ -19,7 +19,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - MONGODB_URI=mongodb://mongodb:27017/resume-blacksmith
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/resume-blacksmith}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme}
       - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
     volumes:

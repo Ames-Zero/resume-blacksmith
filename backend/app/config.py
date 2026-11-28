@@ -9,7 +9,9 @@ class Settings(BaseSettings):
     # API Configuration
     api_title: str = "Resume Blacksmith API"
     api_version: str = "0.1.0"
-    api_description: str = "API for managing resume content library and generating tailored PDFs"
+    api_description: str = (
+        "API for managing resume content library and generating tailored PDFs"
+    )
 
     # Security
     admin_password: str = os.getenv("ADMIN_PASSWORD", "changeme")

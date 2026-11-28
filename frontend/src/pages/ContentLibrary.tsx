@@ -64,7 +64,7 @@ export default function ContentLibrary() {
               </div>
             ) : (
               <p className="text-muted-foreground text-center py-8">
-                No experiences yet. Click "Add Experience" to get started.
+                No experiences yet. Click &quot;Add Experience&quot; to get started.
               </p>
             )}
           </TabsContent>
