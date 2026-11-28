@@ -103,7 +103,7 @@ For future extensibility - font size, margins, template variant. For MVP, all re
 
 ### **Initial Setup (First Time User)**
 
-User deploys their instance to Vercel and Render, sets ADMIN_PASSWORD environment variable. On first visit, they're prompted for password. After authentication succeeds, password stored in sessionStorage. User sees empty dashboard with "Manage Content Library" and "New Resume" buttons.
+User deploys their instance to Vercel and Render, sets an Argon2 `ADMIN_PASSWORD_HASH` and signing `SECRET_KEY`. On first visit, they're prompted for the password. After authentication succeeds, an eight-hour signed token is stored in sessionStorage. User sees the dashboard.
 
 User clicks "Manage Content Library" to reach content management page. They can either manually add content (via modal forms) or import existing resume (upload LaTeX or PDF file).
 
@@ -174,9 +174,9 @@ User can download these files as backup. If they want to migrate to new instance
 
 ### **Authentication System**
 
-Simple password protection via environment variable. Backend has ADMIN_PASSWORD in config loaded from environment. Frontend shows password prompt on load. User enters password, frontend sends to `/api/auth/verify` endpoint. Backend compares against environment variable. If match, returns success. Frontend stores password in sessionStorage and adds it to Authorization header (Bearer token format) on all subsequent API requests. Backend middleware checks this header, validates password, allows/denies request.
+Single-user password protection uses an Argon2 hash from `ADMIN_PASSWORD_HASH`. The frontend sends the password to `/api/auth/login`; the backend verifies the hash and returns a signed, eight-hour bearer token. The frontend stores only that token in sessionStorage. Backend dependencies validate it on every protected request.
 
-No user accounts, no JWT tokens, no database auth storage. Just environment variable comparison. Secure enough for personal deployment. If sessionStorage cleared (browser closed), user re-enters password.
+There are no user accounts or database auth records. Closing the browser clears the session, and rotating `SECRET_KEY` invalidates issued tokens.
 
 ### **Drag and Drop Implementation**
 
@@ -400,7 +400,9 @@ Never show completely empty UI - always guide user to next action.
 
 ### **Authentication Endpoints**
 
-POST /api/auth/verify - Body: {password: string}. Returns: {valid: boolean, message: string}. Validates password against environment variable.
+POST /api/auth/login - Body: {password: string}. Verifies the Argon2 hash and returns an eight-hour bearer token.
+
+GET /api/auth/session - Validates the bearer token and returns the current authentication state.
 
 ### **Content Library Endpoints**
 
@@ -517,8 +519,9 @@ User creates free MongoDB Atlas account. Creates M0 free cluster (512MB, suffici
 User pushes backend code to GitHub repository. Creates new Web Service on Render. Connects to GitHub repo. Selects Docker environment (Render detects Dockerfile). Sets environment variables in Render dashboard:
 
 - MONGODB_URI: connection string from Atlas
-- ADMIN_PASSWORD: user's chosen password
-- CORS_ORIGINS: * (or specific Vercel URL for security)
+- ADMIN_PASSWORD_HASH: Argon2 hash generated locally with `backend/scripts/hash_password.py`
+- SECRET_KEY: random signing secret of at least 32 characters
+- CORS_ORIGINS: specific Vercel URL
 
 Render builds Docker image (takes 5-10 min first time due to LaTeX installation), deploys container, provides public URL (e.g., https://resume-blacksmith.onrender.com).
 
@@ -528,11 +531,11 @@ User pushes frontend code to GitHub repository (can be same repo, separate direc
 
 ### **First-Time User Setup**
 
-After deployment, user visits Vercel URL. Prompted for password. User enters ADMIN_PASSWORD they set on Render. Authenticated, sees empty dashboard. Clicks "Manage Content Library", begins adding content or importing existing resume.
+After deployment, user visits the Vercel URL and enters the password used to generate `ADMIN_PASSWORD_HASH`. The app stores only the signed session token.
 
 ### **Sharing with Friends**
 
-User gives friends access to GitHub repository. Friends fork repo (or clone and push to their own repo). Friends follow same deployment steps (Render + Vercel + MongoDB Atlas), setting their own ADMIN_PASSWORD. Each friend has completely independent instance with their own data.
+User gives friends access to the repository. Friends deploy independent instances and generate their own password hashes and signing keys.
 
 Alternatively, user could provide Docker Compose or local development instructions for friends who want to run entirely on localhost without cloud deployment.
 
@@ -623,7 +626,7 @@ Full user workflows end-to-end:
 
 ### **Initial Setup**
 
-Developer clones repo. Sets up backend: creates virtual environment, installs requirements.txt, creates .env file with local MongoDB URI (or uses MongoDB Atlas), sets ADMIN_PASSWORD. Runs uvicorn app.main:app --reload. Backend runs on localhost:8000.
+Developer clones the repo, installs backend requirements, creates `.env`, generates `ADMIN_PASSWORD_HASH`, sets `SECRET_KEY` and MongoDB configuration, then runs uvicorn.
 
 Sets up frontend: npm install, creates .env with VITE_API_URL=http://localhost:8000. Runs npm run dev. Frontend runs on localhost:5173. Opens browser to localhost:5173, enters password, starts developing.
 
@@ -743,8 +746,9 @@ Backend (.env):
 
 - MONGODB_URI=mongodb+srv://...
 - DATABASE_NAME=resume_blacksmith
-- ADMIN_PASSWORD=your_password
-- CORS_ORIGINS=*
+- ADMIN_PASSWORD_HASH=<generated Argon2 hash>
+- SECRET_KEY=<at least 32 random characters>
+- CORS_ORIGINS=http://localhost:5173
 
 Frontend (.env):
 

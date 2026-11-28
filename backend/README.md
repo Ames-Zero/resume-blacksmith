@@ -11,8 +11,10 @@ pip install -r requirements.txt
 # Create .env file
 cp .env.example .env
 
-# Edit .env with your values
-ADMIN_PASSWORD=your_secure_password
+# Generate an Argon2 password hash, then put the output in .env
+python scripts/hash_password.py
+ADMIN_PASSWORD_HASH=<generated-hash>
+SECRET_KEY=<at-least-32-random-characters>
 MONGODB_URI=mongodb://localhost:27017/resume-blacksmith
 ```
 
@@ -35,7 +37,8 @@ Once running, visit `http://localhost:8000/docs` for interactive API documentati
 
 ### Key Endpoints
 
-- `POST /api/auth/verify` - Authenticate with password
+- `POST /api/auth/login` - Authenticate with password
+- `GET /api/auth/session` - Validate the current bearer token
 - `GET /api/content-library` - Fetch content library
 - `PUT /api/content-library` - Update content library
 - `GET /api/resumes` - List all resumes
@@ -55,13 +58,15 @@ Once running, visit `http://localhost:8000/docs` for interactive API documentati
 
 ## Authentication
 
-The backend uses a simple password-based authentication model suitable for single-user deployments:
+The backend uses signed, expiring bearer tokens suitable for single-user deployments:
 
 1. User enters password in frontend login
-2. Frontend sends to `/api/auth/verify`
-3. Backend compares against `ADMIN_PASSWORD` env variable
-4. Returns token stored in sessionStorage
-5. Frontend sends token in Authorization header on all requests
+2. Frontend sends it to `/api/auth/login`
+3. Backend verifies it against the Argon2 `ADMIN_PASSWORD_HASH`
+4. Backend returns a signed token valid for eight hours; the frontend stores it in `sessionStorage`
+5. Every content, resume, import, and PDF request must include the token as a bearer credential
+
+Closing the browser removes the session. Rotating `SECRET_KEY` immediately invalidates all existing tokens.
 
 ## LaTeX PDF Generation
 
@@ -78,9 +83,9 @@ The PDF generation pipeline:
 ## Environment Variables
 
 ```bash
-ADMIN_PASSWORD          # Password for authentication (required)
+ADMIN_PASSWORD_HASH     # Argon2 password hash (required)
 MONGODB_URI            # MongoDB connection string
-SECRET_KEY             # Secret key for signing
+SECRET_KEY             # Token signing key, at least 32 characters (required)
 CORS_ORIGINS           # Comma-separated list of allowed CORS origins
 MAX_UPLOAD_SIZE        # Maximum file upload size in bytes
 PDFLATEX_TIMEOUT       # Timeout for PDF generation in seconds

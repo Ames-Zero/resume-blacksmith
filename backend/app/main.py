@@ -2,7 +2,7 @@
 FastAPI application entry point
 """
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import logging
@@ -23,6 +23,10 @@ async def lifespan(app: FastAPI):
     """
     # Startup
     settings = get_settings()
+    if not settings.admin_password_hash:
+        raise RuntimeError("ADMIN_PASSWORD_HASH must be configured")
+    if len(settings.secret_key) < 32:
+        raise RuntimeError("SECRET_KEY must be at least 32 characters")
     connect_to_mongo(settings.mongodb_uri, settings.mongodb_database)
     logger.info("Application startup complete")
 
@@ -45,7 +49,7 @@ app = FastAPI(
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -53,9 +57,10 @@ app.add_middleware(
 
 # Include routers
 app.include_router(auth.router)
-app.include_router(content.router)
-app.include_router(resumes.router)
-app.include_router(import_.router)
+protected = [Depends(auth.require_auth)]
+app.include_router(content.router, dependencies=protected)
+app.include_router(resumes.router, dependencies=protected)
+app.include_router(import_.router, dependencies=protected)
 
 
 @app.get("/")

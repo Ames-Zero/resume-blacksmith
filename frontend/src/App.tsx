@@ -9,6 +9,15 @@ import { Toaster } from '@/components/ui/toaster'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const isInitialized = useAuthStore((s) => s.isInitialized)
+
+  if (!isInitialized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground">
+        Checking session...
+      </div>
+    )
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />
@@ -18,18 +27,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const initialize = useAuthStore((s) => s.initialize)
 
   useEffect(() => {
-    // Check if user is already logged in on mount
-    const token = sessionStorage.getItem('auth_token')
-    if (token && !isAuthenticated) {
-      // Token exists but store says not authenticated - sync them
-      // This happens on page refresh
-    }
+    void initialize()
     // Enable dark mode
     document.documentElement.classList.add('dark')
-  }, [isAuthenticated])
+  }, [initialize])
 
   return (
     <div className="dark">

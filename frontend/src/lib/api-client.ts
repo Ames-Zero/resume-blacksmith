@@ -22,9 +22,9 @@ class ApiClient {
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) {
-          sessionStorage.removeItem('auth_token')
-          window.location.href = '/'
+        if (error.response?.status === 401 && this.token) {
+          this.clearToken()
+          window.location.assign('/login')
         }
         return Promise.reject(error)
       },
@@ -44,17 +44,22 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async verifyPassword(password: string): Promise<boolean> {
+  async login(password: string): Promise<void> {
+    const response = await this.client.post<
+      ApiResponse<{ accessToken: string; tokenType: string; expiresIn: number }>
+    >('/auth/login', { password })
+    const token = response.data.data?.accessToken
+    if (!token) {
+      throw new Error('Login response did not include an access token')
+    }
+    this.setToken(token)
+  }
+
+  async validateSession(): Promise<boolean> {
+    if (!this.token) return false
     try {
-      const response = await this.client.post<ApiResponse<{ token: string }>>(
-        '/auth/verify',
-        { password },
-      )
-      if (response.data.data?.token) {
-        this.setToken(response.data.data.token)
-        return true
-      }
-      return false
+      await this.client.get('/auth/session')
+      return true
     } catch {
       return false
     }

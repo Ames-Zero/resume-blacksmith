@@ -31,7 +31,7 @@ Resume Blacksmith is a single-user, self-hosted web application for managing a m
 
 ### Infrastructure
 - **Containerization:** Docker with full LaTeX installation (texlive-latex-base, texlive-latex-extra)
-- **Authentication:** Simple password protection via environment variable (ADMIN_PASSWORD)
+- **Authentication:** Argon2 password verification with signed, expiring bearer tokens
 - **Database:** MongoDB Atlas free tier (512MB) or local MongoDB for development
 - **Deployment:** Backend on Render (Docker), Frontend on Vercel (static site)
 
@@ -170,7 +170,7 @@ tests/                      # Integration/E2E tests
 
 2. **Environment setup:**
    - Copy `.env.example` to `.env` in both `frontend/` and `backend/`
-   - Set `ADMIN_PASSWORD` in backend `.env`
+   - Generate and set `ADMIN_PASSWORD_HASH`, plus a 32+ character `SECRET_KEY`, in backend `.env`
    - Set `MONGODB_URI` (or use docker-compose default)
 
 3. **Run with Docker Compose:**
@@ -268,9 +268,9 @@ Create `.github/workflows/ci.yml`:
 ## Security & Operations
 
 ### Authentication
-- Backend uses environment variable `ADMIN_PASSWORD` for single-user auth
-- Frontend stores password in sessionStorage, sends in Authorization header
-- No user accounts or JWT required (simple env var comparison)
+- Backend verifies the single-user password against `ADMIN_PASSWORD_HASH`
+- Frontend stores only the eight-hour signed token in sessionStorage
+- Protected API routers validate the bearer token; there are no database user accounts
 
 ### Environment Variables
 - Never commit secrets or passwords

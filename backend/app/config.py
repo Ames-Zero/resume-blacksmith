@@ -14,8 +14,9 @@ class Settings(BaseSettings):
     )
 
     # Security
-    admin_password: str = os.getenv("ADMIN_PASSWORD", "changeme")
-    secret_key: str = os.getenv("SECRET_KEY", "your-secret-key-change-in-production")
+    admin_password_hash: str = os.getenv("ADMIN_PASSWORD_HASH", "")
+    secret_key: str = os.getenv("SECRET_KEY", "")
+    auth_token_ttl_seconds: int = 8 * 60 * 60
 
     # Database
     mongodb_uri: str = os.getenv(
@@ -24,7 +25,16 @@ class Settings(BaseSettings):
     mongodb_database: str = "resume-blacksmith"
 
     # CORS
-    cors_origins: list = ["http://localhost:5173", "http://localhost:3000"]
+    cors_origins: str = os.getenv(
+        "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000"
+    )
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Return configured CORS origins as a normalized list."""
+        return [
+            origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
+        ]
 
     # File upload
     max_upload_size: int = 5 * 1024 * 1024  # 5MB
@@ -36,6 +46,8 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = False
+        # Ignore removed legacy settings such as ADMIN_PASSWORD during migration.
+        extra = "ignore"
 
 
 @lru_cache
