@@ -52,7 +52,6 @@ class ApiClient {
     if (!token) {
       throw new Error('Login response did not include an access token')
     }
-    if (!token) throw new Error('Login response did not include a token')
     this.setToken(token)
   }
 

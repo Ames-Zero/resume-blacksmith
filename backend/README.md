@@ -11,12 +11,8 @@ pip install -r requirements.txt
 # Create .env file
 cp .env.example .env
 
-# Generate an Argon2 password hash, then put the output in .env
+# Generate an Argon2 password hash, then put the output in .env as ADMIN_PASSWORD_HASH
 python scripts/hash_password.py
-ADMIN_PASSWORD_HASH=<generated-hash>
-SECRET_KEY=<at-least-32-random-characters>
-# Generate an Argon2 hash for the password you will enter in the frontend
-python -c "from getpass import getpass; from argon2 import PasswordHasher; print(PasswordHasher().hash(getpass('Admin password: ')))"
 
 # Generate a secret used to sign login tokens
 python -c "import secrets; print(secrets.token_urlsafe(48))"

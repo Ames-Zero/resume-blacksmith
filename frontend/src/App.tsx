@@ -18,7 +18,6 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
         Checking session...
       </div>
     )
-    return <div className="min-h-screen flex items-center justify-center">Checking session...</div>
   }
 
   if (!isAuthenticated) {

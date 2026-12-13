@@ -14,28 +14,20 @@ class Settings(BaseSettings):
     )
 
     # Security
-    admin_password_hash: str = os.getenv("ADMIN_PASSWORD_HASH", "")
-    secret_key: str = os.getenv("SECRET_KEY", "")
-    auth_token_ttl_seconds: int = 8 * 60 * 60
     admin_password_hash: str = ""
     secret_key: str = ""
+    auth_token_ttl_seconds: int = 8 * 60 * 60
 
     # Database
     mongodb_uri: str = "mongodb://localhost:27017/resume-blacksmith"
     mongodb_database: str = "resume-blacksmith"
 
     # CORS
-    cors_origins: str = os.getenv(
-        "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000"
-    )
-
-    @property
-    def cors_origin_list(self) -> list[str]:
-        """Return configured CORS origins as a normalized list."""
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
     @property
     def cors_origin_list(self) -> list[str]:
+        """Return configured CORS origins as a normalized list."""
         return [
             origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
         ]

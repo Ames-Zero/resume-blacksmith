@@ -32,8 +32,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
     } catch {
       set({
         isAuthenticated: false,
-        isInitialized: true, isLoading: false,
-        error: 'Authentication failed',
+        isInitialized: true,
+        isLoading: false,
+        error: 'Invalid password. Please try again.',
       })
       return false
     }

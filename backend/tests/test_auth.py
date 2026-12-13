@@ -17,13 +17,6 @@ def test_verify_password_success(auth_client, admin_password):
     assert data["data"]["expiresIn"] == 28800
     assert data["data"]["accessToken"]
 
-def test_verify_password_success(client, admin_password):
-    """Test successful password verification."""
-    response = client.post("/api/auth/login", json={"password": admin_password})
-    assert response.status_code == 200
-    data = response.json()
-    assert data["success"] is True
-    assert "accessToken" in data["data"]
 
 def test_verify_password_failure(auth_client):
     response = auth_client.post("/api/auth/login", json={"password": "wrongpassword"})
@@ -83,10 +76,6 @@ def test_login_rate_limit(auth_client):
     response = auth_client.post("/api/auth/login", json={"password": "wrongpassword"})
     assert response.status_code == 429
     assert response.headers["retry-after"] == "60"
-def test_verify_password_failure(client):
-    """Test failed password verification."""
-    response = client.post("/api/auth/login", json={"password": "wrongpassword"})
-    assert response.status_code == 401
 
 
 def test_health_check(auth_client):

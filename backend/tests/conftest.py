@@ -1,5 +1,6 @@
 """Pytest configuration and fixtures."""
 
+from contextlib import asynccontextmanager
 import os
 from uuid import uuid4
 
@@ -21,7 +22,6 @@ def admin_password():
 @pytest.fixture
 def client(monkeypatch, admin_password):
     """Start the app with an isolated database and clean it up after the test."""
-    database_name = f"test-resume-blacksmith-{uuid4().hex}"
     database_name = f"test-rb-{uuid4().hex[:20]}"
     monkeypatch.setenv("ADMIN_PASSWORD_HASH", PasswordHasher().hash(admin_password))
     monkeypatch.setenv("SECRET_KEY", "test-secret-key-that-is-at-least-32-characters")
@@ -44,13 +44,19 @@ def client(monkeypatch, admin_password):
 @pytest.fixture
 def auth_client(monkeypatch, admin_password):
     """Create a client for endpoints that do not require a live database."""
+
+    @asynccontextmanager
+    async def no_database_lifespan(_app):
+        yield
+
     monkeypatch.setenv("ADMIN_PASSWORD_HASH", PasswordHasher().hash(admin_password))
     monkeypatch.setenv("SECRET_KEY", "test-secret-key-that-is-at-least-32-characters")
+    monkeypatch.setattr(app.router, "lifespan_context", no_database_lifespan)
     get_settings.cache_clear()
     _login_attempts.clear()
     try:
-        # Not entering the TestClient context intentionally skips the database lifespan.
-        yield TestClient(app)
+        with TestClient(app) as test_client:
+            yield test_client
     finally:
         get_settings.cache_clear()
 
