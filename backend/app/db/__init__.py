@@ -35,6 +35,14 @@ def close_mongo_connection():
         logger.info("Closed MongoDB connection")
 
 
+def drop_database(db_name: str):
+    """Drop a database using the active MongoDB connection."""
+    if client is None:
+        raise RuntimeError("MongoDB client not initialized. Call connect_to_mongo first.")
+    client.drop_database(db_name)
+    logger.info(f"Dropped MongoDB database: {db_name}")
+
+
 def get_db() -> object:
     """Get database instance"""
     if db is None:
