@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from 'axios'
-import { ContentLibrary, ResumeConfig, ApiResponse } from './types'
+import { ContentLibrary, ResumeConfig, ApiResponse, ImportCommit, ImportPreview } from './types'
 
 const API_BASE_URL = (import.meta as any).env.VITE_API_URL || 'http://localhost:8000'
 
@@ -22,9 +22,9 @@ class ApiClient {
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) {
-          sessionStorage.removeItem('auth_token')
-          window.location.href = '/'
+        if (error.response?.status === 401 && this.token) {
+          this.clearToken()
+          window.location.assign('/login')
         }
         return Promise.reject(error)
       },
@@ -44,17 +44,20 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async verifyPassword(password: string): Promise<boolean> {
+  async login(password: string): Promise<void> {
+    const response = await this.client.post<
+      ApiResponse<{ accessToken: string; tokenType: string; expiresIn: number }>
+    >('/auth/login', { password })
+    const token = response.data.data?.accessToken
+    if (!token) throw new Error('Login response did not include a token')
+    this.setToken(token)
+  }
+
+  async validateSession(): Promise<boolean> {
+    if (!this.token) return false
     try {
-      const response = await this.client.post<ApiResponse<{ token: string }>>(
-        '/auth/verify',
-        { password },
-      )
-      if (response.data.data?.token) {
-        this.setToken(response.data.data.token)
-        return true
-      }
-      return false
+      await this.client.get('/auth/session')
+      return true
     } catch {
       return false
     }
@@ -123,10 +126,10 @@ class ApiClient {
   }
 
   // Import functionality
-  async parseResume(file: File): Promise<Partial<ContentLibrary>> {
+  async parseResume(file: File): Promise<ImportPreview> {
     const formData = new FormData()
     formData.append('file', file)
-    const response = await this.client.post<ApiResponse<Partial<ContentLibrary>>>(
+    const response = await this.client.post<ApiResponse<ImportPreview>>(
       '/import/parse',
       formData,
       {
@@ -135,7 +138,15 @@ class ApiClient {
         },
       },
     )
-    return response.data.data || {}
+    return response.data.data!
+  }
+
+  async commitResumeImport(reviewed: ImportCommit): Promise<ContentLibrary> {
+    const response = await this.client.post<ApiResponse<ContentLibrary>>(
+      '/import/commit',
+      reviewed,
+    )
+    return response.data.data!
   }
 }
 

@@ -1,12 +1,20 @@
-import { useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useContentStore } from '@/stores/content-store'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 
 export default function ContentLibrary() {
   const navigate = useNavigate()
+  const location = useLocation()
   const library = useContentStore((s) => s.library)
+  const fetchLibrary = useContentStore((s) => s.fetchLibrary)
+
+  useEffect(() => {
+    void fetchLibrary()
+  }, [fetchLibrary])
 
   return (
     <div className="min-h-screen bg-background">
@@ -19,13 +27,20 @@ export default function ContentLibrary() {
             <h1 className="text-4xl font-bold mt-2">Content Library</h1>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline">📥 Import Resume</Button>
+            <Button variant="outline" onClick={() => navigate('/content-library/import')}>
+              📥 Import Resume
+            </Button>
             <Button>📤 Export</Button>
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-12">
+        {location.state?.imported && (
+          <Alert className="mb-6 border-green-600/50">
+            <AlertDescription>Imported resume content was added successfully.</AlertDescription>
+          </Alert>
+        )}
         <Tabs defaultValue="experiences" className="w-full">
           <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="experiences">Experience</TabsTrigger>

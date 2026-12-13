@@ -1,16 +1,4 @@
 services:
-  mongodb:
-    image: mongo:latest
-    container_name: resume-blacksmith-mongodb
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_DATABASE: resume-blacksmith
-    volumes:
-      - mongodb_data:/data/db
-    networks:
-      - resume-network
-
   backend:
     build:
       context: ..
@@ -19,16 +7,12 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/resume-blacksmith}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme}
+      - MONGODB_URI=${MONGODB_URI:?Set MONGODB_URI in docker/.env}
+      - ADMIN_PASSWORD_HASH=${ADMIN_PASSWORD_HASH}
       - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
     volumes:
       - ../backend:/app
       - ../templates:/app/templates
-    networks:
-      - resume-network
-    depends_on:
-      - mongodb
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
   frontend:
@@ -43,13 +27,4 @@ services:
     volumes:
       - ../frontend/src:/app/src
       - ../frontend/public:/app/public
-    networks:
-      - resume-network
     command: pnpm dev
-
-networks:
-  resume-network:
-    driver: bridge
-
-volumes:
-  mongodb_data:

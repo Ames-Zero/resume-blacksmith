@@ -1,6 +1,6 @@
-from pydantic_settings import BaseSettings
 from functools import lru_cache
-import os
+
+from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
@@ -14,17 +14,21 @@ class Settings(BaseSettings):
     )
 
     # Security
-    admin_password: str = os.getenv("ADMIN_PASSWORD", "changeme")
-    secret_key: str = os.getenv("SECRET_KEY", "your-secret-key-change-in-production")
+    admin_password_hash: str = ""
+    secret_key: str = ""
 
     # Database
-    mongodb_uri: str = os.getenv(
-        "MONGODB_URI", "mongodb://localhost:27017/resume-blacksmith"
-    )
+    mongodb_uri: str = "mongodb://localhost:27017/resume-blacksmith"
     mongodb_database: str = "resume-blacksmith"
 
     # CORS
-    cors_origins: list = ["http://localhost:5173", "http://localhost:3000"]
+    cors_origins: str = "http://localhost:5173,http://localhost:3000"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [
+            origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
+        ]
 
     # File upload
     max_upload_size: int = 5 * 1024 * 1024  # 5MB
@@ -36,6 +40,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = False
+        extra = "ignore"
 
 
 @lru_cache
