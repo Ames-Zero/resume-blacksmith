@@ -52,6 +52,7 @@ export const useContentStore = create<ContentStore>((set) => ({
         error: 'Failed to update content library',
         isLoading: false,
       })
+      throw error
     }
   },
 }))
