@@ -13,6 +13,11 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isInitialized = useAuthStore((s) => s.isInitialized)
 
   if (!isInitialized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground">
+        Checking session...
+      </div>
+    )
     return <div className="min-h-screen flex items-center justify-center">Checking session...</div>
   }
 

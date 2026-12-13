@@ -49,6 +49,9 @@ class ApiClient {
       ApiResponse<{ accessToken: string; tokenType: string; expiresIn: number }>
     >('/auth/login', { password })
     const token = response.data.data?.accessToken
+    if (!token) {
+      throw new Error('Login response did not include an access token')
+    }
     if (!token) throw new Error('Login response did not include a token')
     this.setToken(token)
   }

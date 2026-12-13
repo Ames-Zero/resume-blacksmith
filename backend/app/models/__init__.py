@@ -140,12 +140,6 @@ class ApiResponse(BaseModel):
     message: Optional[str] = None
 
 
-class AuthResponse(BaseModel):
-    success: bool
-    token: Optional[str] = None
-    error: Optional[str] = None
-
-
 class CreateResumeRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
 

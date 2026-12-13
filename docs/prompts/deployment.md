@@ -95,9 +95,9 @@ git push origin main
    - Go to "Environment"
    - Add the following variables:
      ```
-     ADMIN_PASSWORD=<your-secure-password>
+     ADMIN_PASSWORD_HASH=<argon2-hash-generated-locally>
      MONGODB_URI=<mongodb-connection-string-from-step-1>
-     SECRET_KEY=<generate-random-32-char-string>
+     SECRET_KEY=<generate-random-string-of-at-least-32-characters>
      CORS_ORIGINS=https://<your-vercel-domain>.vercel.app
      ```
    - Click "Save"
@@ -173,7 +173,7 @@ Open the Vercel URL (e.g., `https://resume-blacksmith.vercel.app`) in browser. Y
 2. **Test connection:**
    - Go to frontend (Vercel URL)
    - Click "Login"
-   - Enter password: `<your-ADMIN_PASSWORD-from-render>`
+   - Enter the password used to generate `ADMIN_PASSWORD_HASH`
    - Click "Sign In"
    - If successful, you'll see the Dashboard
 
@@ -200,10 +200,10 @@ Open the Vercel URL (e.g., `https://resume-blacksmith.vercel.app`) in browser. Y
 
 ### Change Admin Password
 
-1. Go to Render dashboard → Web Service → Environment Variables
-2. Update `ADMIN_PASSWORD`
-3. Render auto-redeploys
-4. Next login uses new password
+1. Run `python backend/scripts/hash_password.py` locally and enter the new password.
+2. Go to Render dashboard → Web Service → Environment Variables.
+3. Replace `ADMIN_PASSWORD_HASH` with the generated value and redeploy.
+4. Existing signed sessions remain valid for at most eight hours; rotate `SECRET_KEY` too if they must be invalidated immediately.
 
 ### Use Custom Domain
 

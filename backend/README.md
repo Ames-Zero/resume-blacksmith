@@ -11,6 +11,10 @@ pip install -r requirements.txt
 # Create .env file
 cp .env.example .env
 
+# Generate an Argon2 password hash, then put the output in .env
+python scripts/hash_password.py
+ADMIN_PASSWORD_HASH=<generated-hash>
+SECRET_KEY=<at-least-32-random-characters>
 # Generate an Argon2 hash for the password you will enter in the frontend
 python -c "from getpass import getpass; from argon2 import PasswordHasher; print(PasswordHasher().hash(getpass('Admin password: ')))"
 
@@ -44,7 +48,7 @@ Once running, visit `http://localhost:8000/docs` for interactive API documentati
 
 ### Key Endpoints
 
-- `POST /api/auth/login` - Authenticate with the configured admin password
+- `POST /api/auth/login` - Authenticate with password
 - `GET /api/auth/session` - Validate the current bearer token
 - `GET /api/content-library` - Fetch content library
 - `PUT /api/content-library` - Update content library
