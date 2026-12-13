@@ -19,21 +19,36 @@ def _make_pdf(path, lines):
 
 def test_parse_pdf_extracts_structured_content(tmp_path):
     path = tmp_path / "resume.pdf"
-    _make_pdf(path, [
-        ("Jane Example", 20), ("jane@example.com | 602-555-0199", 10),
-        ("EXPERIENCE", 14), ("Software Engineer", 11), ("Acme Corp", 11),
-        ("Jan 2022 - Present", 10), ("- Built reliable APIs", 10),
-        ("EDUCATION", 14), ("Arizona State University", 11),
-        ("B.S. Computer Science", 11), ("2018 - 2022", 10),
-        ("SKILLS", 14), ("Languages: Python, TypeScript", 10),
-    ])
+    _make_pdf(
+        path,
+        [
+            ("Jane Example", 20),
+            ("jane@example.com | 602-555-0199", 10),
+            ("EXPERIENCE", 14),
+            ("Software Engineer", 11),
+            ("Acme Corp", 11),
+            ("Jan 2022 - Present", 10),
+            ("- Built reliable APIs", 10),
+            ("EDUCATION", 14),
+            ("Arizona State University", 11),
+            ("B.S. Computer Science", 11),
+            ("2018 - 2022", 10),
+            ("SKILLS", 14),
+            ("Languages: Python, TypeScript", 10),
+        ],
+    )
 
     result = ImportService().parse_file(str(path), "pdf")
 
     assert result["content"]["personalInfo"]["email"] == "jane@example.com"
     assert result["content"]["experiences"][0]["role"] == "Software Engineer"
-    assert result["content"]["experiences"][0]["bullets"][0]["text"] == "Built reliable APIs"
-    assert result["content"]["education"][0]["institution"] == "Arizona State University"
+    assert (
+        result["content"]["experiences"][0]["bullets"][0]["text"]
+        == "Built reliable APIs"
+    )
+    assert (
+        result["content"]["education"][0]["institution"] == "Arizona State University"
+    )
     assert result["content"]["skills"][0]["skills"][0]["name"] == "Python"
 
 

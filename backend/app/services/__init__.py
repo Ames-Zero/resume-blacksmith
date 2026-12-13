@@ -9,11 +9,16 @@ import fitz
 
 
 SECTION_ALIASES = {
-    "experience": "experiences", "work experience": "experiences",
-    "professional experience": "experiences", "employment": "experiences",
-    "education": "education", "academic background": "education",
-    "projects": "projects", "project experience": "projects",
-    "skills": "skills", "technical skills": "skills",
+    "experience": "experiences",
+    "work experience": "experiences",
+    "professional experience": "experiences",
+    "employment": "experiences",
+    "education": "education",
+    "academic background": "education",
+    "projects": "projects",
+    "project experience": "projects",
+    "skills": "skills",
+    "technical skills": "skills",
     "core competencies": "skills",
 }
 DATE_RE = re.compile(
@@ -24,7 +29,10 @@ DATE_RE = re.compile(
 )
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 PHONE_RE = re.compile(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}")
-URL_RE = re.compile(r"(?:https?://)?(?:www\.)?(?:linkedin\.com/in/|github\.com/|[\w-]+\.[A-Za-z]{2,})\S*", re.I)
+URL_RE = re.compile(
+    r"(?:https?://)?(?:www\.)?(?:linkedin\.com/in/|github\.com/|[\w-]+\.[A-Za-z]{2,})\S*",
+    re.I,
+)
 BULLET_RE = re.compile(r"^\s*(?:[•●▪◦‣*-]|\d+[.)])\s*(.+)$")
 
 
@@ -58,12 +66,20 @@ class ImportService:
                         spans = line.get("spans", [])
                         text = _clean("".join(span.get("text", "") for span in spans))
                         if text:
-                            lines.append({
-                                "text": text,
-                                "size": max((span.get("size", 0) for span in spans), default=0),
-                                "bold": any("bold" in span.get("font", "").lower() for span in spans),
-                                "page": page_index,
-                            })
+                            lines.append(
+                                {
+                                    "text": text,
+                                    "size": max(
+                                        (span.get("size", 0) for span in spans),
+                                        default=0,
+                                    ),
+                                    "bold": any(
+                                        "bold" in span.get("font", "").lower()
+                                        for span in spans
+                                    ),
+                                    "page": page_index,
+                                }
+                            )
         finally:
             document.close()
         if len(" ".join(line["text"] for line in lines)) < 80:
@@ -84,9 +100,12 @@ class ImportService:
         if not personal["email"] and not personal["phone"]:
             warnings.append("Contact details could not be detected.")
         content = {
-            "personalInfo": personal, "education": education,
-            "experiences": experiences, "projects": projects,
-            "skills": skills, "customSections": custom,
+            "personalInfo": personal,
+            "education": education,
+            "experiences": experiences,
+            "projects": projects,
+            "skills": skills,
+            "customSections": custom,
         }
         return {
             "content": content,
@@ -100,7 +119,9 @@ class ImportService:
             },
         }
 
-    def _partition(self, lines: list[dict]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    def _partition(
+        self, lines: list[dict]
+    ) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
         sections: dict[str, list[str]] = {}
         unknown: dict[str, list[str]] = {}
         current = None
@@ -115,7 +136,8 @@ class ImportService:
                 sections.setdefault(current, [])
                 continue
             looks_heading = (
-                len(text) <= 40 and not DATE_RE.search(text)
+                len(text) <= 40
+                and not DATE_RE.search(text)
                 and (line["size"] >= median_size * 1.3 or text.isupper())
                 and len(text.split()) <= 5
             )
@@ -133,16 +155,27 @@ class ImportService:
         section_text = {text for values in sections.values() for text in values}
         header_lines = [line for line in lines if line["text"] not in section_text][:12]
         text = " | ".join(line["text"] for line in header_lines)
-        email, phone, urls = EMAIL_RE.search(text), PHONE_RE.search(text), URL_RE.findall(text)
+        email, phone, urls = (
+            EMAIL_RE.search(text),
+            PHONE_RE.search(text),
+            URL_RE.findall(text),
+        )
         candidates = [
-            line for line in header_lines
-            if not EMAIL_RE.search(line["text"]) and not PHONE_RE.search(line["text"])
-            and not URL_RE.search(line["text"]) and 1 < len(line["text"].split()) <= 5
+            line
+            for line in header_lines
+            if not EMAIL_RE.search(line["text"])
+            and not PHONE_RE.search(line["text"])
+            and not URL_RE.search(line["text"])
+            and 1 < len(line["text"].split()) <= 5
         ]
-        name = max(candidates, key=lambda item: item["size"], default={"text": ""})["text"]
+        name = max(candidates, key=lambda item: item["size"], default={"text": ""})[
+            "text"
+        ]
         result = {
-            "name": name, "email": email.group(0) if email else "",
-            "phone": phone.group(0) if phone else "", "location": "",
+            "name": name,
+            "email": email.group(0) if email else "",
+            "phone": phone.group(0) if phone else "",
+            "location": "",
         }
         linkedin = next((url for url in urls if "linkedin.com" in url.lower()), None)
         website = next((url for url in urls if "linkedin.com" not in url.lower()), None)
@@ -156,11 +189,17 @@ class ImportService:
         groups, current = [], []
         for line in lines:
             begins_after_bullets = (
-                current and any(DATE_RE.search(item) for item in current)
+                current
+                and any(DATE_RE.search(item) for item in current)
                 and any(BULLET_RE.match(item) for item in current)
-                and not DATE_RE.search(line) and not BULLET_RE.match(line)
+                and not DATE_RE.search(line)
+                and not BULLET_RE.match(line)
             )
-            if begins_after_bullets or (DATE_RE.search(line) and current and any(DATE_RE.search(item) for item in current)):
+            if begins_after_bullets or (
+                DATE_RE.search(line)
+                and current
+                and any(DATE_RE.search(item) for item in current)
+            ):
                 groups.append(current)
                 current = []
             current.append(line)
@@ -169,7 +208,9 @@ class ImportService:
         return groups
 
     def _dates(self, lines: list[str]) -> tuple[str, str]:
-        match = next((DATE_RE.search(line) for line in lines if DATE_RE.search(line)), None)
+        match = next(
+            (DATE_RE.search(line) for line in lines if DATE_RE.search(line)), None
+        )
         return (match.group("start"), match.group("end")) if match else ("", "")
 
     def _bullets(self, lines: list[str]) -> list[dict]:
@@ -177,11 +218,17 @@ class ImportService:
         for line in lines:
             match = BULLET_RE.match(line)
             if match:
-                bullets.append({"id": _id(), "text": _clean(match.group(1)), "order": len(bullets)})
+                bullets.append(
+                    {"id": _id(), "text": _clean(match.group(1)), "order": len(bullets)}
+                )
         return bullets
 
     def _labels(self, lines: list[str]) -> list[str]:
-        return [line for line in lines if not DATE_RE.search(line) and not BULLET_RE.match(line)]
+        return [
+            line
+            for line in lines
+            if not DATE_RE.search(line) and not BULLET_RE.match(line)
+        ]
 
     def _experiences(self, lines: list[str]) -> list[dict]:
         entries = []
@@ -189,12 +236,18 @@ class ImportService:
             labels, bullets = self._labels(group), self._bullets(group)
             start, end = self._dates(group)
             if labels or bullets:
-                entries.append({
-                    "id": _id(), "company": labels[1] if len(labels) > 1 else "",
-                    "role": labels[0] if labels else "", "employmentType": "full-time",
-                    "location": labels[2] if len(labels) > 2 else "",
-                    "startDate": start, "endDate": end, "bullets": bullets,
-                })
+                entries.append(
+                    {
+                        "id": _id(),
+                        "company": labels[1] if len(labels) > 1 else "",
+                        "role": labels[0] if labels else "",
+                        "employmentType": "full-time",
+                        "location": labels[2] if len(labels) > 2 else "",
+                        "startDate": start,
+                        "endDate": end,
+                        "bullets": bullets,
+                    }
+                )
         return entries
 
     def _education(self, lines: list[str]) -> list[dict]:
@@ -203,12 +256,17 @@ class ImportService:
             labels = self._labels(group)
             start, end = self._dates(group)
             if labels:
-                entries.append({
-                    "id": _id(), "institution": labels[0],
-                    "degree": labels[1] if len(labels) > 1 else "",
-                    "location": labels[2] if len(labels) > 2 else "",
-                    "startDate": start, "endDate": end, "coursework": "",
-                })
+                entries.append(
+                    {
+                        "id": _id(),
+                        "institution": labels[0],
+                        "degree": labels[1] if len(labels) > 1 else "",
+                        "location": labels[2] if len(labels) > 2 else "",
+                        "startDate": start,
+                        "endDate": end,
+                        "coursework": "",
+                    }
+                )
         return entries
 
     def _projects(self, lines: list[str]) -> list[dict]:
@@ -216,23 +274,34 @@ class ImportService:
         for group in self._groups(lines):
             labels = self._labels(group)
             if labels:
-                entries.append({
-                    "id": _id(), "name": labels[0],
-                    "subtitle": labels[1] if len(labels) > 1 else "",
-                    "bullets": self._bullets(group),
-                })
+                entries.append(
+                    {
+                        "id": _id(),
+                        "name": labels[0],
+                        "subtitle": labels[1] if len(labels) > 1 else "",
+                        "bullets": self._bullets(group),
+                    }
+                )
         return entries
 
     def _skills(self, lines: list[str]) -> list[dict]:
         categories = []
         for line in lines:
             name, values = line.split(":", 1) if ":" in line else ("Skills", line)
-            skills = [_clean(value) for value in re.split(r"[,|•]", values) if _clean(value)]
+            skills = [
+                _clean(value) for value in re.split(r"[,|•]", values) if _clean(value)
+            ]
             if skills:
-                categories.append({
-                    "id": _id(), "name": _clean(name),
-                    "skills": [{"id": _id(), "name": value, "order": index} for index, value in enumerate(skills)],
-                })
+                categories.append(
+                    {
+                        "id": _id(),
+                        "name": _clean(name),
+                        "skills": [
+                            {"id": _id(), "name": value, "order": index}
+                            for index, value in enumerate(skills)
+                        ],
+                    }
+                )
         return categories
 
     def _custom_sections(self, sections: dict[str, list[str]]) -> list[dict]:

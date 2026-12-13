@@ -39,9 +39,13 @@ async def parse_resume(file: UploadFile = File(...), db: object = Depends(get_db
         settings = get_settings()
         content = await file.read(settings.max_upload_size + 1)
         if len(content) > settings.max_upload_size:
-            raise HTTPException(status_code=413, detail="PDF exceeds the 5 MB upload limit.")
+            raise HTTPException(
+                status_code=413, detail="PDF exceeds the 5 MB upload limit."
+            )
         if not content.startswith(b"%PDF-"):
-            raise HTTPException(status_code=400, detail="The uploaded file is not a valid PDF.")
+            raise HTTPException(
+                status_code=400, detail="The uploaded file is not a valid PDF."
+            )
 
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
             tmp.write(content)
@@ -93,4 +97,6 @@ async def commit_import(request: ImportCommitRequest, db: object = Depends(get_d
         )
     except Exception as e:
         logger.error(f"Error committing resume import: {e}")
-        raise HTTPException(status_code=500, detail="Failed to import reviewed content.")
+        raise HTTPException(
+            status_code=500, detail="Failed to import reviewed content."
+        )

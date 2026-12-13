@@ -7,9 +7,13 @@ def _pdf_bytes():
     document = fitz.open()
     page = document.new_page()
     lines = [
-        ("Jane Example", 20), ("jane@example.com | 602-555-0199", 10),
-        ("EXPERIENCE", 14), ("Engineer", 11), ("Acme", 11),
-        ("2022 - Present", 10), ("- Built APIs", 10),
+        ("Jane Example", 20),
+        ("jane@example.com | 602-555-0199", 10),
+        ("EXPERIENCE", 14),
+        ("Engineer", 11),
+        ("Acme", 11),
+        ("2022 - Present", 10),
+        ("- Built APIs", 10),
     ]
     y = 50
     for text, size in lines:

@@ -51,11 +51,19 @@ class ContentLibraryService:
             if value is not None:
                 existing["personalInfo"][field] = value
 
-        for section in ("education", "experiences", "projects", "skills", "customSections"):
+        for section in (
+            "education",
+            "experiences",
+            "projects",
+            "skills",
+            "customSections",
+        ):
             current = existing[section]
             for item in incoming[section]:
                 match_index = self._find_duplicate_index(section, item, current)
-                action = duplicate_decisions.get(item["id"], "keep" if match_index is None else "skip")
+                action = duplicate_decisions.get(
+                    item["id"], "keep" if match_index is None else "skip"
+                )
                 if match_index is not None and action == "skip":
                     continue
                 prepared = self._assign_ids(section, deepcopy(item))
@@ -73,18 +81,26 @@ class ContentLibraryService:
     def find_duplicates(self, imported: dict) -> list[dict]:
         existing = self.get_library()
         duplicates = []
-        for section in ("education", "experiences", "projects", "skills", "customSections"):
+        for section in (
+            "education",
+            "experiences",
+            "projects",
+            "skills",
+            "customSections",
+        ):
             for item in imported.get(section, []):
                 index = self._find_duplicate_index(section, item, existing[section])
                 if index is not None:
                     match = existing[section][index]
-                    duplicates.append({
-                        "section": section,
-                        "importedId": item["id"],
-                        "existingId": match["id"],
-                        "importedLabel": self._label(section, item),
-                        "existingLabel": self._label(section, match),
-                    })
+                    duplicates.append(
+                        {
+                            "section": section,
+                            "importedId": item["id"],
+                            "existingId": match["id"],
+                            "importedLabel": self._label(section, item),
+                            "existingLabel": self._label(section, match),
+                        }
+                    )
         return duplicates
 
     @staticmethod
@@ -97,7 +113,10 @@ class ContentLibraryService:
                 company = self._normalized(item.get("company"))
                 role = self._normalized(item.get("role"))
                 dates = {item.get("startDate"), item.get("endDate")} - {"", None}
-                candidate_dates = {candidate.get("startDate"), candidate.get("endDate")} - {"", None}
+                candidate_dates = {
+                    candidate.get("startDate"),
+                    candidate.get("endDate"),
+                } - {"", None}
                 return (
                     bool(company and role and dates)
                     and company == self._normalized(candidate.get("company"))
@@ -113,16 +132,20 @@ class ContentLibraryService:
                     and degree == self._normalized(candidate.get("degree"))
                 )
             key = "name" if section in ("projects", "skills") else "title"
-            return bool(self._normalized(item.get(key))) and self._normalized(item.get(key)) == self._normalized(candidate.get(key))
+            return bool(self._normalized(item.get(key))) and self._normalized(
+                item.get(key)
+            ) == self._normalized(candidate.get(key))
 
-        return next((index for index, candidate in enumerate(existing) if same(candidate)), None)
+        return next(
+            (index for index, candidate in enumerate(existing) if same(candidate)), None
+        )
 
     @staticmethod
     def _label(section: str, item: dict) -> str:
         if section == "experiences":
-            return f'{item.get("role", "")} at {item.get("company", "")}'.strip()
+            return f"{item.get('role', '')} at {item.get('company', '')}".strip()
         if section == "education":
-            return f'{item.get("degree", "")} — {item.get("institution", "")}'.strip()
+            return f"{item.get('degree', '')} — {item.get('institution', '')}".strip()
         return item.get("name") or item.get("title") or "Untitled"
 
     @staticmethod

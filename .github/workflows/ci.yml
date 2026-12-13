@@ -74,7 +74,7 @@ jobs:
         run: ruff check .
       
       - name: Format check
-        run: black --check .
+        run: ruff format --check .
       
       - name: Test
         env:
