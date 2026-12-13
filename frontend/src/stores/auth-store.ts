@@ -32,9 +32,8 @@ export const useAuthStore = create<AuthStore>((set) => ({
     } catch {
       set({
         isAuthenticated: false,
-        isInitialized: true,
-        isLoading: false,
-        error: 'Invalid password. Please try again.',
+        isInitialized: true, isLoading: false,
+        error: 'Authentication failed',
       })
       return false
     }
@@ -42,6 +41,6 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
   logout: () => {
     apiClient.clearToken()
-    set({ isAuthenticated: false, isInitialized: true, error: null })
+    set({ isAuthenticated: false, isInitialized: true })
   },
 }))

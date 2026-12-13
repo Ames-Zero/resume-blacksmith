@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from 'axios'
-import { ContentLibrary, ResumeConfig, ApiResponse } from './types'
+import { ContentLibrary, ResumeConfig, ApiResponse, ImportCommit, ImportPreview } from './types'
 
 const API_BASE_URL = (import.meta as any).env.VITE_API_URL || 'http://localhost:8000'
 
@@ -52,6 +52,7 @@ class ApiClient {
     if (!token) {
       throw new Error('Login response did not include an access token')
     }
+    if (!token) throw new Error('Login response did not include a token')
     this.setToken(token)
   }
 
@@ -128,10 +129,10 @@ class ApiClient {
   }
 
   // Import functionality
-  async parseResume(file: File): Promise<Partial<ContentLibrary>> {
+  async parseResume(file: File): Promise<ImportPreview> {
     const formData = new FormData()
     formData.append('file', file)
-    const response = await this.client.post<ApiResponse<Partial<ContentLibrary>>>(
+    const response = await this.client.post<ApiResponse<ImportPreview>>(
       '/import/parse',
       formData,
       {
@@ -140,7 +141,15 @@ class ApiClient {
         },
       },
     )
-    return response.data.data || {}
+    return response.data.data!
+  }
+
+  async commitResumeImport(reviewed: ImportCommit): Promise<ContentLibrary> {
+    const response = await this.client.post<ApiResponse<ContentLibrary>>(
+      '/import/commit',
+      reviewed,
+    )
+    return response.data.data!
   }
 }
 

@@ -8,6 +8,9 @@ React 18 + TypeScript + Vite frontend for Resume Blacksmith.
 # Install dependencies
 pnpm install
 
+# Configure the backend URL
+cp .env.example .env
+
 # Development server
 pnpm dev
 
@@ -17,6 +20,12 @@ pnpm build
 # Run tests
 pnpm test
 ```
+
+## Authentication
+
+The frontend sends the entered password to `POST /api/auth/login`. On success, it stores the returned eight-hour bearer token in `sessionStorage`; it never stores the password. Protected API requests include that token in the `Authorization` header. An expired or invalid session returns `401`, clears the token, and sends the user back to login.
+
+`VITE_API_URL` is the only frontend environment variable required for this flow. Password hashes and signing secrets belong only in the backend environment and must never use the `VITE_` prefix.
 
 ## Project Structure
 

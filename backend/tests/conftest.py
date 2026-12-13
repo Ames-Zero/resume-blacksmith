@@ -8,7 +8,7 @@ from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 
 from app.config import get_settings
-from app.db import get_db
+from app.db import drop_database
 from app.main import app
 from app.routers.auth import _login_attempts
 
@@ -22,6 +22,7 @@ def admin_password():
 def client(monkeypatch, admin_password):
     """Start the app with an isolated database and clean it up after the test."""
     database_name = f"test-resume-blacksmith-{uuid4().hex}"
+    database_name = f"test-rb-{uuid4().hex[:20]}"
     monkeypatch.setenv("ADMIN_PASSWORD_HASH", PasswordHasher().hash(admin_password))
     monkeypatch.setenv("SECRET_KEY", "test-secret-key-that-is-at-least-32-characters")
     monkeypatch.setenv(
@@ -35,7 +36,7 @@ def client(monkeypatch, admin_password):
             try:
                 yield test_client
             finally:
-                get_db().client.drop_database(database_name)
+                drop_database(database_name)
     finally:
         get_settings.cache_clear()
 

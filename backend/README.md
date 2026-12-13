@@ -15,8 +15,19 @@ cp .env.example .env
 python scripts/hash_password.py
 ADMIN_PASSWORD_HASH=<generated-hash>
 SECRET_KEY=<at-least-32-random-characters>
+# Generate an Argon2 hash for the password you will enter in the frontend
+python -c "from getpass import getpass; from argon2 import PasswordHasher; print(PasswordHasher().hash(getpass('Admin password: ')))"
+
+# Generate a secret used to sign login tokens
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+
+# Edit .env with the generated values
+ADMIN_PASSWORD_HASH='$argon2id$...'
+SECRET_KEY=your_generated_secret_of_at_least_32_characters
 MONGODB_URI=mongodb://localhost:27017/resume-blacksmith
 ```
+
+Keep the Argon2 hash quoted when assigning it in a shell because it contains `$` characters. In an `.env` file, paste the generated hash exactly as printed.
 
 ## Development
 
@@ -58,15 +69,14 @@ Once running, visit `http://localhost:8000/docs` for interactive API documentati
 
 ## Authentication
 
-The backend uses signed, expiring bearer tokens suitable for single-user deployments:
+The backend uses password authentication with an Argon2 password hash and an expiring JWT, suitable for single-user deployments:
 
 1. User enters password in frontend login
-2. Frontend sends it to `/api/auth/login`
-3. Backend verifies it against the Argon2 `ADMIN_PASSWORD_HASH`
-4. Backend returns a signed token valid for eight hours; the frontend stores it in `sessionStorage`
-5. Every content, resume, import, and PDF request must include the token as a bearer credential
-
-Closing the browser removes the session. Rotating `SECRET_KEY` immediately invalidates all existing tokens.
+2. Frontend sends the password to `POST /api/auth/login`
+3. Backend verifies it against `ADMIN_PASSWORD_HASH`; the plaintext password is never stored in configuration
+4. Backend returns an HS256 JWT that expires after eight hours
+5. Frontend stores the token in `sessionStorage` and sends it as a bearer token on protected requests
+6. Closing the session or receiving a `401` clears the stored token and requires another login
 
 ## LaTeX PDF Generation
 
@@ -83,9 +93,10 @@ The PDF generation pipeline:
 ## Environment Variables
 
 ```bash
-ADMIN_PASSWORD_HASH     # Argon2 password hash (required)
+ADMIN_PASSWORD_HASH    # Argon2 hash of the admin password (required)
+SECRET_KEY             # Random JWT signing secret, at least 32 characters (required)
 MONGODB_URI            # MongoDB connection string
-SECRET_KEY             # Token signing key, at least 32 characters (required)
+MONGODB_DATABASE       # MongoDB database name (default: resume-blacksmith)
 CORS_ORIGINS           # Comma-separated list of allowed CORS origins
 MAX_UPLOAD_SIZE        # Maximum file upload size in bytes
 PDFLATEX_TIMEOUT       # Timeout for PDF generation in seconds

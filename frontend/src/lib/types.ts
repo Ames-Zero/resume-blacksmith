@@ -115,3 +115,32 @@ export interface ApiResponse<T> {
   error?: string
   message?: string
 }
+
+export type ContentSectionKey =
+  | 'education'
+  | 'experiences'
+  | 'projects'
+  | 'skills'
+  | 'customSections'
+
+export interface ImportDuplicate {
+  section: ContentSectionKey
+  importedId: string
+  existingId: string
+  importedLabel: string
+  existingLabel: string
+}
+
+export interface ImportPreview {
+  importId: string
+  content: ContentLibrary
+  warnings: string[]
+  confidence: Record<string, 'high' | 'medium' | 'low'>
+  duplicates: ImportDuplicate[]
+}
+
+export interface ImportCommit {
+  content: ContentLibrary
+  duplicateDecisions: Record<string, 'skip' | 'replace' | 'keep'>
+  personalFields: (keyof PersonalInfo)[]
+}

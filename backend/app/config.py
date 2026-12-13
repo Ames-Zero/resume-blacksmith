@@ -1,6 +1,6 @@
-from pydantic_settings import BaseSettings
 from functools import lru_cache
-import os
+
+from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
@@ -17,11 +17,11 @@ class Settings(BaseSettings):
     admin_password_hash: str = os.getenv("ADMIN_PASSWORD_HASH", "")
     secret_key: str = os.getenv("SECRET_KEY", "")
     auth_token_ttl_seconds: int = 8 * 60 * 60
+    admin_password_hash: str = ""
+    secret_key: str = ""
 
     # Database
-    mongodb_uri: str = os.getenv(
-        "MONGODB_URI", "mongodb://localhost:27017/resume-blacksmith"
-    )
+    mongodb_uri: str = "mongodb://localhost:27017/resume-blacksmith"
     mongodb_database: str = "resume-blacksmith"
 
     # CORS
@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         """Return configured CORS origins as a normalized list."""
+    cors_origins: str = "http://localhost:5173,http://localhost:3000"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
         return [
             origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
         ]

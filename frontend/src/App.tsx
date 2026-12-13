@@ -5,6 +5,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Editor from './pages/Editor'
 import ContentLibrary from './pages/ContentLibrary'
+import ImportResume from './pages/ImportResume'
 import { Toaster } from '@/components/ui/toaster'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
         Checking session...
       </div>
     )
+    return <div className="min-h-screen flex items-center justify-center">Checking session...</div>
   }
 
   if (!isAuthenticated) {
@@ -61,6 +63,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ContentLibrary />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/content-library/import"
+            element={
+              <ProtectedRoute>
+                <ImportResume />
               </ProtectedRoute>
             }
           />

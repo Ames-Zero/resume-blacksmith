@@ -3,7 +3,7 @@ Pydantic models for request/response validation
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Dict, Literal, Optional, List
 
 
 # Personal Info
@@ -157,3 +157,13 @@ class UpdateResumeRequest(BaseModel):
 # Authentication
 class PasswordRequest(BaseModel):
     password: str
+
+
+class ImportCommitRequest(BaseModel):
+    """Reviewed import data and the user's merge choices."""
+
+    content: ContentLibraryModel
+    duplicateDecisions: Dict[str, Literal["skip", "replace", "keep"]] = {}
+    personalFields: List[
+        Literal["name", "email", "phone", "linkedin", "website", "location"]
+    ] = []
