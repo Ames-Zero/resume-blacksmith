@@ -11,10 +11,19 @@ pip install -r requirements.txt
 # Create .env file
 cp .env.example .env
 
-# Edit .env with your values
-ADMIN_PASSWORD=your_secure_password
+# Generate an Argon2 hash for the password you will enter in the frontend
+python -c "from getpass import getpass; from argon2 import PasswordHasher; print(PasswordHasher().hash(getpass('Admin password: ')))"
+
+# Generate a secret used to sign login tokens
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+
+# Edit .env with the generated values
+ADMIN_PASSWORD_HASH='$argon2id$...'
+SECRET_KEY=your_generated_secret_of_at_least_32_characters
 MONGODB_URI=mongodb://localhost:27017/resume-blacksmith
 ```
+
+Keep the Argon2 hash quoted when assigning it in a shell because it contains `$` characters. In an `.env` file, paste the generated hash exactly as printed.
 
 ## Development
 
@@ -35,7 +44,8 @@ Once running, visit `http://localhost:8000/docs` for interactive API documentati
 
 ### Key Endpoints
 
-- `POST /api/auth/verify` - Authenticate with password
+- `POST /api/auth/login` - Authenticate with the configured admin password
+- `GET /api/auth/session` - Validate the current bearer token
 - `GET /api/content-library` - Fetch content library
 - `PUT /api/content-library` - Update content library
 - `GET /api/resumes` - List all resumes
@@ -55,13 +65,14 @@ Once running, visit `http://localhost:8000/docs` for interactive API documentati
 
 ## Authentication
 
-The backend uses a simple password-based authentication model suitable for single-user deployments:
+The backend uses password authentication with an Argon2 password hash and an expiring JWT, suitable for single-user deployments:
 
 1. User enters password in frontend login
-2. Frontend sends to `/api/auth/verify`
-3. Backend compares against `ADMIN_PASSWORD` env variable
-4. Returns token stored in sessionStorage
-5. Frontend sends token in Authorization header on all requests
+2. Frontend sends the password to `POST /api/auth/login`
+3. Backend verifies it against `ADMIN_PASSWORD_HASH`; the plaintext password is never stored in configuration
+4. Backend returns an HS256 JWT that expires after eight hours
+5. Frontend stores the token in `sessionStorage` and sends it as a bearer token on protected requests
+6. Closing the session or receiving a `401` clears the stored token and requires another login
 
 ## LaTeX PDF Generation
 
@@ -78,9 +89,10 @@ The PDF generation pipeline:
 ## Environment Variables
 
 ```bash
-ADMIN_PASSWORD          # Password for authentication (required)
+ADMIN_PASSWORD_HASH    # Argon2 hash of the admin password (required)
+SECRET_KEY             # Random JWT signing secret, at least 32 characters (required)
 MONGODB_URI            # MongoDB connection string
-SECRET_KEY             # Secret key for signing
+MONGODB_DATABASE       # MongoDB database name (default: resume-blacksmith)
 CORS_ORIGINS           # Comma-separated list of allowed CORS origins
 MAX_UPLOAD_SIZE        # Maximum file upload size in bytes
 PDFLATEX_TIMEOUT       # Timeout for PDF generation in seconds

@@ -8,8 +8,8 @@ services:
       - "8000:8000"
     environment:
       - MONGODB_URI=${MONGODB_URI:?Set MONGODB_URI in docker/.env}
-      - ADMIN_PASSWORD_HASH=${ADMIN_PASSWORD_HASH}
-      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - ADMIN_PASSWORD_HASH=${ADMIN_PASSWORD_HASH:?Set ADMIN_PASSWORD_HASH in docker/.env}
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY in docker/.env}
     volumes:
       - ../backend:/app
       - ../templates:/app/templates
